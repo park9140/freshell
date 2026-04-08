@@ -6,8 +6,8 @@ export { LAYOUT_STORAGE_KEY, TABS_STORAGE_KEY, PANES_STORAGE_KEY }
 export const TABS_SCHEMA_VERSION = 1
 export const PANES_SCHEMA_VERSION = 6
 
-const zTabMode = z.enum(['shell', 'claude', 'codex', 'opencode', 'gemini', 'kimi'])
-const zCodingCliProvider = z.enum(['claude', 'codex', 'opencode', 'gemini', 'kimi'])
+const zTabMode = z.enum(['shell', 'claude', 'codex', 'cursor', 'opencode', 'gemini', 'kimi'])
+const zCodingCliProvider = z.enum(['claude', 'codex', 'cursor', 'opencode', 'gemini', 'kimi'])
 
 const zTab = z.object({
   id: z.string().min(1),

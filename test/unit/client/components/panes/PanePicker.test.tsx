@@ -27,6 +27,11 @@ const mockCodexExt: ClientExtensionEntry = {
   picker: { shortcut: 'X' },
   cli: { supportsModel: true, supportsSandbox: true, supportsResume: true, resumeCommandTemplate: ['codex', 'resume', '{{sessionId}}'] },
 }
+const mockCursorExt: ClientExtensionEntry = {
+  name: 'cursor', version: '1.0.0', label: 'Cursor CLI', description: '', category: 'cli',
+  picker: { shortcut: 'R' },
+  cli: {},
+}
 const mockOpencodeExt: ClientExtensionEntry = {
   name: 'opencode', version: '1.0.0', label: 'OpenCode', description: '', category: 'cli',
   cli: { supportsModel: true, supportsPermissionMode: true, supportsResume: true, resumeCommandTemplate: ['opencode', '--session', '{{sessionId}}'] },
@@ -46,6 +51,9 @@ vi.mock('lucide-react', () => ({
   ),
   LayoutGrid: ({ className }: { className?: string }) => (
     <svg data-testid="layout-grid-icon" className={className} />
+  ),
+  Bot: ({ className }: { className?: string }) => (
+    <svg data-testid="bot-icon" className={className} />
   ),
 }))
 
@@ -183,6 +191,16 @@ describe('PanePicker', () => {
       expect(screen.getByRole('button', { name: 'OpenCode' })).toBeInTheDocument()
     })
 
+    it('shows Cursor CLI when available and enabled', () => {
+      renderPicker({
+        availableClis: { cursor: true },
+        enabledProviders: ['cursor'],
+        extensions: [mockCursorExt],
+      })
+
+      expect(screen.getByRole('button', { name: 'Cursor CLI' })).toBeInTheDocument()
+    })
+
     it('hides Claude CLI when not available on system', () => {
       renderPicker({
         availableClis: { claude: false, codex: true },
@@ -219,7 +237,7 @@ describe('PanePicker', () => {
       expect(codexButton.querySelector('img')).not.toBeInTheDocument()
     })
 
-    it('renders options in correct order: Freshclaude, CLIs, Editor, Browser, Shell (Kilroy hidden by default)', () => {
+    it('renders options in correct order: Freshclaude, CLIs, Editor, Browser, ZeroClaw, Shell (Kilroy hidden by default)', () => {
       renderPicker({
         availableClis: { claude: true, codex: true },
         enabledProviders: ['claude', 'codex'],
@@ -232,7 +250,8 @@ describe('PanePicker', () => {
       expect(labels[2]).toBe('Codex CLI')
       expect(labels[3]).toBe('Editor')
       expect(labels[4]).toBe('Browser')
-      expect(labels[5]).toBe('Shell')
+      expect(labels[5]).toBe('ZeroClaw')
+      expect(labels[6]).toBe('Shell')
       expect(labels).not.toContain('Kilroy')
     })
 
@@ -253,7 +272,8 @@ describe('PanePicker', () => {
       expect(labels[3]).toBe('Kilroy')
       expect(labels[4]).toBe('Editor')
       expect(labels[5]).toBe('Browser')
-      expect(labels[6]).toBe('Shell')
+      expect(labels[6]).toBe('ZeroClaw')
+      expect(labels[7]).toBe('Shell')
     })
 
     it('shows only non-CLI options when no CLIs are available', () => {
@@ -591,8 +611,8 @@ describe('PanePicker', () => {
   describe('balanced icon layout', () => {
     it('prefers a balanced 3+3 arrangement when six options are visible', () => {
       renderPicker({
-        availableClis: { claude: true, codex: true },
-        enabledProviders: ['claude', 'codex'],
+        availableClis: { claude: true },
+        enabledProviders: ['claude'],
         extensions: defaultCliExtensions,
       })
 

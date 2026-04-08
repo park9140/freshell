@@ -10,7 +10,7 @@ import { waitForMatch } from './wait-for.js'
 import { resolveScreenshotOutputPath } from './screenshot-path.js'
 
 const truthy = (value: unknown) => value === true || value === 'true' || value === '1' || value === 'yes'
-const SYNCABLE_TERMINAL_MODES = new Set(['claude', 'codex', 'opencode', 'gemini', 'kimi'])
+const SYNCABLE_TERMINAL_MODES = new Set(['claude', 'codex', 'cursor', 'opencode', 'gemini', 'kimi'])
 
 /**
  * Resolve provider settings for a terminal spawn. Explicit API params override

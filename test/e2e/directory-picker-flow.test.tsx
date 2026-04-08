@@ -30,6 +30,11 @@ const defaultCliExtensions: ClientExtensionEntry[] = [
     picker: { shortcut: 'X' },
     cli: { supportsModel: true, supportsSandbox: true, supportsResume: true, resumeCommandTemplate: ['codex', 'resume', '{{sessionId}}'] },
   },
+  {
+    name: 'cursor', version: '1.0.0', label: 'Cursor CLI', description: '', category: 'cli',
+    picker: { shortcut: 'R' },
+    cli: {},
+  },
 ]
 
 const { mockApiGet, mockApiPost, mockApiPatch, saveServerSettingsPatchSpy } = vi.hoisted(() => ({
@@ -115,7 +120,7 @@ function renderPickerFlow() {
       connection: {
         status: 'ready' as const,
         platform: 'linux',
-        availableClis: { claude: true },
+        availableClis: { claude: true, cursor: true },
       },
       settings: createSettingsState({
         server: {
@@ -123,7 +128,7 @@ function renderPickerFlow() {
           safety: { autoKillIdleMinutes: 180 },
           panes: { defaultNewPane: 'ask' },
           codingCli: {
-            enabledProviders: ['claude'],
+            enabledProviders: ['claude', 'cursor'],
             providers: { claude: { cwd: '/home/user/work' } },
           },
           logging: { debug: false },
@@ -291,6 +296,36 @@ describe('directory picker flow (e2e)', () => {
       codingCli: {
         providers: {
           claude: expect.objectContaining({ cwd: '/home/user/next' }),
+        },
+      },
+    })
+  })
+
+  it('launches a Cursor CLI terminal with a confirmed directory', async () => {
+    const { store } = renderPickerFlow()
+
+    const picker = document.querySelector('[data-context="pane-picker"]')
+    if (!picker) throw new Error('Pane picker not found')
+    fireEvent.keyDown(picker, { key: 'r' })
+    fireEvent.transitionEnd(picker)
+
+    const input = screen.getByLabelText('Starting directory for Cursor CLI')
+    fireEvent.change(input, { target: { value: '/home/user/next' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    await waitFor(() => {
+      const content = (store.getState().panes.layouts['tab-1'] as Extract<PaneNode, { type: 'leaf' }>).content
+      expect(content.kind).toBe('terminal')
+      if (content.kind === 'terminal') {
+        expect(content.mode).toBe('cursor')
+        expect(content.initialCwd).toBe('/home/user/next')
+      }
+    })
+
+    expect(saveServerSettingsPatchSpy).toHaveBeenCalledWith({
+      codingCli: {
+        providers: {
+          cursor: expect.objectContaining({ cwd: '/home/user/next' }),
         },
       },
     })

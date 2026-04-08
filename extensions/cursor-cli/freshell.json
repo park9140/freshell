@@ -1,0 +1,15 @@
+{
+  "name": "cursor",
+  "version": "1.0.0",
+  "label": "Cursor CLI",
+  "description": "Cursor's agent CLI",
+  "category": "cli",
+  "cli": {
+    "command": "agent",
+    "envVar": "CURSOR_CMD"
+  },
+  "picker": {
+    "shortcut": "R",
+    "group": "agents"
+  }
+}

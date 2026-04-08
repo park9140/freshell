@@ -24,20 +24,20 @@ describe('migrateSettingsSortMode', () => {
 })
 
 describe('migrateLegacyDefaultEnabledProviders', () => {
-  it('adds opencode when the user is still on the untouched legacy defaults', () => {
+  it('adds the current default extras when the user is still on the untouched legacy defaults', () => {
     const settings = {
       codingCli: {
         enabledProviders: ['claude', 'codex'],
-        knownProviders: ['claude', 'codex', 'opencode'],
+        knownProviders: ['claude', 'codex', 'opencode', 'cursor'],
       },
     }
 
-    const migrated = migrateLegacyDefaultEnabledProviders(settings, ['claude', 'codex', 'opencode'])
+    const migrated = migrateLegacyDefaultEnabledProviders(settings, ['claude', 'codex', 'opencode', 'cursor'])
 
     expect(migrated).toEqual({
       codingCli: {
-        enabledProviders: ['claude', 'codex', 'opencode'],
-        knownProviders: ['claude', 'codex', 'opencode'],
+        enabledProviders: ['claude', 'codex', 'opencode', 'cursor'],
+        knownProviders: ['claude', 'codex', 'opencode', 'cursor'],
       },
     })
     expect(settings.codingCli.enabledProviders).toEqual(['claude', 'codex'])

@@ -97,6 +97,7 @@ export type CliDetectionSpec = { name: string; envVar: string; defaultCmd: strin
 export const DEFAULT_CLI_DETECTION_SPECS: CliDetectionSpec[] = [
   { name: 'claude', envVar: 'CLAUDE_CMD', defaultCmd: 'claude' },
   { name: 'codex', envVar: 'CODEX_CMD', defaultCmd: 'codex' },
+  { name: 'cursor', envVar: 'CURSOR_CMD', defaultCmd: 'agent' },
   { name: 'opencode', envVar: 'OPENCODE_CMD', defaultCmd: 'opencode' },
   { name: 'gemini', envVar: 'GEMINI_CMD', defaultCmd: 'gemini' },
   { name: 'kimi', envVar: 'KIMI_CMD', defaultCmd: 'kimi' },

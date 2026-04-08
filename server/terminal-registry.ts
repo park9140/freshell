@@ -71,6 +71,11 @@ const FALLBACK_CODING_CLI_COMMAND_SPECS: Array<[string, CodingCliCommandSpec]> =
     modelArgs: (model: string) => ['--model', model],
     sandboxArgs: (sandbox: string) => ['--sandbox', sandbox],
   }],
+  ['cursor', {
+    label: 'Cursor CLI',
+    envVar: 'CURSOR_CMD',
+    defaultCommand: 'agent',
+  }],
   ['opencode', {
     label: 'OpenCode',
     envVar: 'OPENCODE_CMD',
