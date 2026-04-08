@@ -38,6 +38,10 @@ export function derivePaneTitle(content: PaneContent, extensions?: ClientExtensi
   }
 
   // Terminal content
+  if (content.launcher === 'zeroclaw') {
+    return 'ZeroClaw'
+  }
+
   if (isNonShellMode(content.mode)) {
     return getProviderLabel(content.mode, extensions)
   }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
 import { useAppDispatch, useAppSelector, useAppStore } from '@/store/hooks'
-import { setStatus, setError, setErrorCode, setServerInstanceId, setBootId, setServerRestarted, setLiveTerminalIds, setPlatform, setAvailableClis, setFeatureFlags } from '@/store/connectionSlice'
+import { setStatus, setError, setErrorCode, setServerInstanceId, setBootId, setServerRestarted, setLiveTerminalIds, setPlatform, setAvailableClis, setFeatureFlags, setWorkspaceDir } from '@/store/connectionSlice'
 import { setLocalSettings, setServerSettings } from '@/store/settingsSlice'
 import {
   markWsSnapshotReceived,
@@ -114,6 +114,7 @@ type BootstrapPlatformInfo = {
   hostName?: string
   host?: string
   featureFlags?: Record<string, boolean>
+  workspaceDir?: string
 }
 
 function describeConfigFallbackReason(reason: ConfigFallbackInfo['reason']): string {
@@ -515,6 +516,7 @@ export default function App() {
               if (bootstrapData.platform.featureFlags) {
                 dispatch(setFeatureFlags(bootstrapData.platform.featureFlags))
               }
+              dispatch(setWorkspaceDir(bootstrapData.platform.workspaceDir))
               if (hasLoadedPlatformCapabilities(bootstrapData.platform)) {
                 platformCapabilitiesLoaded = true
               }

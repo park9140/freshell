@@ -102,6 +102,8 @@ function sanitizePaneSnapshot(
       resumeSessionId: sameServer ? resumeSessionId : undefined,
       sessionRef,
       initialCwd: payload.initialCwd as string | undefined,
+      initialCommand: payload.initialCommand as string | undefined,
+      launcher: payload.launcher === 'zeroclaw' ? 'zeroclaw' : undefined,
     }
   }
   if (snapshot.kind === 'browser') {

@@ -31,6 +31,10 @@ function isShellTerminal(content: PaneContent): content is TerminalPaneContent {
   return content.kind === 'terminal' && content.mode === 'shell'
 }
 
+function isZeroClawTerminal(content: PaneContent): content is TerminalPaneContent {
+  return isShellTerminal(content) && content.launcher === 'zeroclaw'
+}
+
 /**
  * Check if content is a picker.
  */
@@ -96,7 +100,13 @@ export function deriveTabName(layout: PaneNode, extensions?: ClientExtensionEntr
     return hostname || 'Browser'
   }
 
-  // Priority 3: First shell terminal
+  // Priority 3: First ZeroClaw terminal
+  const zeroclaw = contents.find(isZeroClawTerminal)
+  if (zeroclaw) {
+    return 'ZeroClaw'
+  }
+
+  // Priority 4: First shell terminal
   const shell = contents.find(isShellTerminal)
   if (shell) {
     if (!shell.initialCwd) return 'Shell'
@@ -104,7 +114,7 @@ export function deriveTabName(layout: PaneNode, extensions?: ClientExtensionEntr
     return segment || 'Shell'
   }
 
-  // Priority 4: Picker (when all panes are pickers)
+  // Priority 5: Picker (when all panes are pickers)
   const hasOnlyPickers = contents.every(isPicker)
   if (hasOnlyPickers && contents.length > 0) {
     return 'New Tab'

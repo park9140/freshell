@@ -22,6 +22,8 @@ function isPaneContentShape(content: unknown): boolean {
         && isOptionalString(content.shell)
         && isOptionalString(content.resumeSessionId)
         && isOptionalString(content.initialCwd)
+        && isOptionalString(content.initialCommand)
+        && (content.launcher === undefined || content.launcher === 'zeroclaw')
     case 'browser':
       return typeof content.browserInstanceId === 'string'
         && typeof content.url === 'string'

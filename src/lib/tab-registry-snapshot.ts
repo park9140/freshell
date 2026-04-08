@@ -28,6 +28,8 @@ function stripPanePayload(content: PaneContent, serverInstanceId: string): Recor
           resumeSessionId: content.resumeSessionId,
           sessionRef,
           initialCwd: content.initialCwd,
+          initialCommand: content.initialCommand,
+          launcher: content.launcher,
         }
       }
     case 'browser':

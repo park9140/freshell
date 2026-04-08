@@ -14,6 +14,7 @@ export interface ConnectionState {
   platform: string | null
   availableClis: Record<string, boolean>
   featureFlags: Record<string, boolean>
+  workspaceDir?: string
 }
 
 const FATAL_CONNECTION_ERROR_CODES = new Set([4001, 4003, 4010])
@@ -27,6 +28,7 @@ const initialState: ConnectionState = {
   platform: null,
   availableClis: {},
   featureFlags: {},
+  workspaceDir: undefined,
 }
 
 export const connectionSlice = createSlice({
@@ -68,8 +70,11 @@ export const connectionSlice = createSlice({
     setFeatureFlags: (state, action: PayloadAction<Record<string, boolean>>) => {
       state.featureFlags = action.payload
     },
+    setWorkspaceDir: (state, action: PayloadAction<string | undefined>) => {
+      state.workspaceDir = action.payload
+    },
   },
 })
 
-export const { setStatus, setError, setErrorCode, setServerInstanceId, setBootId, setServerRestarted, setLiveTerminalIds, setPlatform, setAvailableClis, setFeatureFlags } = connectionSlice.actions
+export const { setStatus, setError, setErrorCode, setServerInstanceId, setBootId, setServerRestarted, setLiveTerminalIds, setPlatform, setAvailableClis, setFeatureFlags, setWorkspaceDir } = connectionSlice.actions
 export default connectionSlice.reducer

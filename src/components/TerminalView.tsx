@@ -324,6 +324,14 @@ export default function TerminalView({ tabId, paneId, paneContent, hidden }: Ter
     requestId: string
     terminalId: string
   } | null>(null)
+  const pendingInitialCommandRef = useRef<{
+    requestId: string
+    command: string
+  } | null>(
+    terminalContent?.initialCommand
+      ? { requestId: terminalContent.createRequestId, command: terminalContent.initialCommand }
+      : null
+  )
   const searchTerminalIdCleanupRef = useRef<string | null>(terminalContent?.terminalId ?? null)
   const deferredAttachStateRef = useRef<DeferredAttachState>({
     mode: 'none',
@@ -379,6 +387,9 @@ export default function TerminalView({ tabId, paneId, paneContent, hidden }: Ter
         applySeqState(createAttachSeqState({ lastSeq: initialSeq }))
       }
       requestIdRef.current = terminalContent.createRequestId
+      pendingInitialCommandRef.current = terminalContent.initialCommand
+        ? { requestId: terminalContent.createRequestId, command: terminalContent.initialCommand }
+        : null
       contentRef.current = terminalContent
     }
   }, [terminalContent, paneId, applySeqState])
@@ -1850,6 +1861,11 @@ export default function TerminalView({ tabId, paneId, paneContent, hidden }: Ter
           const currentTab = tabRef.current
           if (currentTab) {
             dispatch(updateTab({ id: currentTab.id, updates: { status: 'running' } }))
+          }
+          const pendingInitialCommand = pendingInitialCommandRef.current
+          if (pendingInitialCommand?.requestId === reqId) {
+            ws.send({ type: 'terminal.input', terminalId: newId, data: `${pendingInitialCommand.command}\n` })
+            pendingInitialCommandRef.current = null
           }
           if (msg.effectiveResumeSessionId && msg.effectiveResumeSessionId !== contentRef.current?.resumeSessionId) {
             updateContent({ resumeSessionId: msg.effectiveResumeSessionId })

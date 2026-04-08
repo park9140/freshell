@@ -126,6 +126,19 @@ function findIndexedSessionById(
   return undefined
 }
 
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\"'\"'`)}'`
+}
+
+function buildZeroClawLaunchCommand(workspaceDir?: string): string {
+  if (!workspaceDir) {
+    return 'echo "ZeroClaw launcher could not determine the freshell workspace root."; exit 1'
+  }
+  const repo = shellQuote(workspaceDir)
+  const launcher = shellQuote(`${workspaceDir}/scripts/kilroy-dev/zeroclaw-chat.mjs`)
+  return `cd ${repo} && node ${launcher} --new`
+}
+
 function resolveFreshClaudeRuntimeMeta(
   indexedProjects: ProjectGroup[],
   content: AgentChatPaneContent,
@@ -505,6 +518,7 @@ function PickerWrapper({
 }) {
   const dispatch = useAppDispatch()
   const settings = useAppSelector((s) => s.settings?.settings)
+  const workspaceDir = useAppSelector((s) => s.connection?.workspaceDir)
   const agentChatSettings = useAppSelector(
     (s) => s.settings?.settings?.agentChat ?? s.settings?.serverSettings?.agentChat
   )
@@ -557,6 +571,17 @@ function PickerWrapper({
     }
 
     switch (type) {
+      case 'zeroclaw':
+        return {
+          kind: 'terminal',
+          mode: 'shell',
+          shell: 'system',
+          createRequestId: nanoid(),
+          status: 'creating',
+          initialCommand: buildZeroClawLaunchCommand(workspaceDir),
+          ...(workspaceDir ? { initialCwd: workspaceDir } : {}),
+          launcher: 'zeroclaw',
+        }
       case 'shell':
         return {
           kind: 'terminal',
@@ -608,7 +633,7 @@ function PickerWrapper({
       default:
         throw new Error(`Unsupported pane type: ${String(type)}`)
     }
-  }, [agentChatSettings, extensionEntries])
+  }, [agentChatSettings, extensionEntries, workspaceDir])
 
   const handleSelect = useCallback((type: PanePickerType) => {
     if (isAgentChatProviderName(type)) {

@@ -73,6 +73,7 @@ vi.mock('lucide-react', () => ({
   Square: ({ className }: { className?: string }) => <svg data-testid="square-icon" className={className} />,
   Search: ({ className }: { className?: string }) => <svg data-testid="search-icon" className={className} />,
   RefreshCw: ({ className }: { className?: string }) => <svg data-testid="refresh-icon" className={className} />,
+  Bot: ({ className }: { className?: string }) => <svg data-testid="bot-icon" className={className} />,
 }))
 
 vi.mock('@/components/TerminalView', () => ({ default: mockTerminalView }))
@@ -358,5 +359,59 @@ describe('createContentForType with ext: prefix', () => {
         expect(paneContent.effort).toBe('medium')
       }
     })
+  })
+})
+
+describe('ZeroClaw picker option', () => {
+  beforeEach(() => {
+    mockSend.mockClear()
+    mockTerminalView.mockClear()
+    saveServerSettingsPatchSpy.mockClear()
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url: string) => {
+      if (url === '/api/terminals') return { ok: true, text: async () => '[]' }
+      if (url.startsWith('/api/files/complete')) return { ok: true, text: async () => '{"suggestions":[]}' }
+      return { ok: false, text: async () => '{}' }
+    }))
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('creates a shell pane that launches a fresh ZeroClaw session', () => {
+    const node = createPickerNode('pane-1')
+    const store = createStore(
+      { layouts: { 'tab-1': node }, activePane: { 'tab-1': 'pane-1' } },
+      [],
+      {},
+      { workspaceDir: '/workspace/factory' },
+    )
+
+    render(
+      <Provider store={store}>
+        <PaneContainer tabId="tab-1" node={node} />
+      </Provider>,
+    )
+
+    const zeroclawButton = document.querySelector('[aria-label="ZeroClaw"]') as HTMLElement
+    expect(zeroclawButton).not.toBeNull()
+    fireEvent.click(zeroclawButton)
+    fireEvent.transitionEnd(getPickerContainer())
+
+    const state = store.getState().panes
+    const paneContent = (state.layouts['tab-1'] as Extract<PaneNode, { type: 'leaf' }>).content
+    expect(paneContent).toMatchObject({
+      kind: 'terminal',
+      mode: 'shell',
+      shell: 'system',
+      status: 'creating',
+      launcher: 'zeroclaw',
+    })
+    expect(paneContent.kind).toBe('terminal')
+    if (paneContent.kind === 'terminal') {
+      expect(paneContent.initialCommand).toContain('zeroclaw-chat.mjs')
+      expect(paneContent.initialCommand).toContain('--new')
+    }
   })
 })

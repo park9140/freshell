@@ -26,6 +26,10 @@ export type TerminalPaneContent = {
   sessionRef?: SessionLocator
   /** Initial working directory */
   initialCwd?: string
+  /** Optional one-shot command to send after terminal creation */
+  initialCommand?: string
+  /** Logical launcher label for title/UX derivation */
+  launcher?: 'zeroclaw'
 }
 
 /**

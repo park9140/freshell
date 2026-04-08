@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType, SVGProps } from 'react'
-import { Terminal, Globe, FileText, LayoutGrid } from 'lucide-react'
+import { Terminal, Globe, FileText, LayoutGrid, Bot } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAppSelector } from '@/store/hooks'
 import { ContextIds } from '@/components/context-menu/context-menu-constants'
@@ -11,7 +11,7 @@ import { useEnsureExtensionsRegistry } from '@/hooks/useEnsureExtensionsRegistry
 import type { CodingCliProviderName } from '@/lib/coding-cli-types'
 import type { ClientExtensionEntry } from '@shared/extension-types'
 
-export type PanePickerType = 'shell' | 'cmd' | 'powershell' | 'wsl' | 'browser' | 'editor' | AgentChatProviderName | CodingCliProviderName | `ext:${string}`
+export type PanePickerType = 'shell' | 'cmd' | 'powershell' | 'wsl' | 'browser' | 'editor' | 'zeroclaw' | AgentChatProviderName | CodingCliProviderName | `ext:${string}`
 
 type IconComponent = ComponentType<{ className?: string } & SVGProps<SVGSVGElement>>
 
@@ -35,6 +35,7 @@ const windowsShellOptions: PickerOption[] = [
 const nonShellOptions: PickerOption[] = [
   { type: 'editor', label: 'Editor', icon: FileText, shortcut: 'E' },
   { type: 'browser', label: 'Browser', icon: Globe, shortcut: 'B' },
+  { type: 'zeroclaw', label: 'ZeroClaw', icon: Bot, shortcut: 'Z' },
 ]
 
 const MAX_OPTIONS_PER_ROW = 3

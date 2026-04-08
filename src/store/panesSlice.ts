@@ -46,6 +46,8 @@ function normalizePaneContent(
       resumeSessionId,
       ...(sessionRef ? { sessionRef } : {}),
       initialCwd: typeof input.initialCwd === 'string' ? input.initialCwd : undefined,
+      initialCommand: typeof input.initialCommand === 'string' ? input.initialCommand : undefined,
+      launcher: input.launcher === 'zeroclaw' ? 'zeroclaw' : undefined,
     }
   }
   if (input.kind === 'browser') {

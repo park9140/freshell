@@ -158,6 +158,7 @@ async function main() {
         availableClis,
         hostName,
         featureFlags: detectFeatureFlags(),
+        workspaceDir: (process.env.FRESHELL_WORKSPACE_DIR || '').trim(),
       }
     },
     getShellTaskStatus: async () => startupState.snapshot().tasks,
